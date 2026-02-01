@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Personal Valentine Surprise 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #ffd1dc, #ffb6c1);
+  transition: background 1s ease;
+}
+
+
+/* Falling hearts synced with music */
+.heart {
+  position: fixed;
+  top: -10px;
+  font-size: 22px;
+  animation: fall linear infinite;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  to { transform: translateY(110vh) scale(0.7); opacity: 0; }
+}
+
+/* Sparkle trail */
+.sparkle {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle,#fff,#ff69b4);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: sparkle 1s forwards;
+}
+
+@keyframes sparkle {
+  to { transform: scale(0); opacity: 0; }
+}
+
+/* Container */
+.story {
+  background: #fff0f5;
+  width: 92%;
+  max-width: 420px;
+  height: 85vh;
+  border-radius: 25px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  padding: 25px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.big-heart {
+  font-size: 70px;
+  animation: beat 1s infinite;
+}
+
+@keyframes beat {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+
+/* Text */
+h1, h2 { color: #1e9e55; }
+p { color: #555; font-size: 17px; }
+
+button {
+  margin-top: 15px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 30px;
+  background: #ff4d6d;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover { transform: scale(1.05); }
+
+.no-btn {
+  background: #aaa;
+  position: absolute;
+}
+
+input, textarea, select {
+  width: 90%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 15px;
+  border: 1px solid #ccc;
+  text-align: center;
+  font-size: 16px;
+}
+
+/* Card */
+.card {
+  background: linear-gradient(135deg,#ffc0cb,#ffe4e1);
+  border-radius: 20px;
+  padding: 25px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Secret message */
+.secret {
+  opacity: 0;
+  transition: opacity 2s;
+  margin-top: 15px;
+  color: #d63384;
+  font-weight: bold;
+}
+.secret.show { opacity: 1; }
+</style>
+</head>
+
+<body class="theme-romantic">
+
+<!-- Default music -->
+<audio id="bgMusic" src="love-song.mp3" loop></audio>
+
+<div class="story" id="story">
+  <div class="big-heart">💖</div>
+  <h1>Something Special 💝</h1>
+  <p>Made with love, just for you</p>
+
+  <!-- Theme selector -->
+  <select id="themeSelect">
+    <option value="theme-romantic">Romantic 💕</option>
+    <option value="theme-nature">Nature 💚</option>
+    <option value="theme-dreamy">Dreamy 💜</option>
+  </select>
+
+  <!-- Song upload -->
+  <input type="file" id="songInput" accept="audio/*">
+
+  <button onclick="start()">Start ▶️</button>
+</div>
+
+<script>
+let crushName = "";
+
+/* MUSIC HEART SYNC */
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "💗";
+  heart.style.left = Math.random()*100 + "vw";
+  heart.style.animationDuration = "3s";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),3000);
+}, 600);
+
+/* SPARKLE TRAIL */
+document.addEventListener("mousemove", e => {
+  const s = document.createElement("div");
+  s.className = "sparkle";
+  s.style.left = e.clientX + "px";
+  s.style.top = e.clientY + "px";
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),1000);
+});
+
+/* FLOW */
+function start() {
+  const music = document.getElementById("bgMusic");
+  const songInput = document.getElementById("songInput");
+
+  // Use uploaded song if provided
+  if(songInput.files.length > 0){
+    const file = songInput.files[0];
+    music.src = URL.createObjectURL(file);
+  }
+
+  music.volume = 0.6;
+  music.play();
+
+  document.body.className =
+    document.getElementById("themeSelect").value;
+
+  story.innerHTML = `
+    <div class="big-heart">💘</div>
+    <h1>Do you have a crush?</h1>
+    <button onclick="askName()">Yes 💕</button>
+    <button class="no-btn" id="no">No 😌</button>
+  `;
+  runAway("no");
+}
+
+function askName() {
+  story.innerHTML = `
+    <div class="big-heart">😍</div>
+    <h1>Your Name</h1>
+    <input id="name" placeholder="Enter your name 💖">
+    <button onclick="askMsg()">Next 💌</button>
+  `;
+}
+
+function askMsg() {
+  crushName = document.getElementById("name").value.trim();
+  if(!crushName) return alert("Enter a name 💕");
+
+  story.innerHTML = `
+    <div class="big-heart">✍️</div>
+    <h1>Message</h1>
+    <textarea id="msg" placeholder="Write something sweet 💖"></textarea>
+    <button onclick="showCard()">Create Card 💝</button>
+  `;
+}
+
+function showCard() {
+  const msg = document.getElementById("msg").value ||
+    "You make everything feel warmer and brighter 💖";
+
+  story.innerHTML = `
+    <div id="valCard" class="card">
+      <div class="big-heart">💗</div>
+      <h2>Dear ${crushName},</h2>
+      <p>${msg}</p>
+      <h2>Happy Valentine’s Day 💘</h2>
+      <div id="secret" class="secret">
+        ${crushName}, you are truly special ✨
+      </div>
+    </div>
+    <button onclick="toggleMusic()">Play / Pause 🎵</button>
+    <button onclick="downloadPDF()">Download PDF 📄</button>
+    <button onclick="location.reload()">Restart 🔄</button>
+  `;
+
+  setTimeout(() => {
+    document.getElementById("secret").classList.add("show");
+  }, 10000);
+}
+
+function toggleMusic() {
+  const m = document.getElementById("bgMusic");
+  m.paused ? m.play() : m.pause();
+}
+
+function runAway(id) {
+  const btn = document.getElementById(id);
+  btn.addEventListener("mouseover", () => {
+    btn.style.transform =
+      `translate(${Math.random()*200-100}px,${Math.random()*200-100}px)`;
+  });
+}
+
+function downloadPDF() {
+  const card = document.getElementById("valCard");
+  const { jsPDF } = window.jspdf;
+  html2canvas(card,{scale:2}).then(canvas=>{
+    const pdf = new jsPDF("p","mm","a4");
+    const w = 210;
+    const h = canvas.height * w / canvas.width;
+    pdf.addImage(canvas.toDataURL(),"PNG",0,20,w,h);
+    pdf.save("Valentine_Card.pdf");
+  });
+}
+</script>
+
+</body>
+</html>
